@@ -26,6 +26,14 @@ public static class FlareReloader
 			if (!st.Countermeasures.TryGetValue(item, out var value2))
 			{
 				value2 = (st.Countermeasures[item] = new StationTracker(Mathf.RoundToInt((float)num * s.FlareReserveLoads.Value * s.ReserveMultiplier.Value)));
+				value2.Capacity = num;
+			}
+			else if (value2.Capacity != num)
+			{
+				// The flare capacity changed (e.g. an Aryx external flare pod was attached or removed):
+				// the reserve grows or shrinks with it.
+				value2.AdjustReserve(Mathf.RoundToInt((float)(num - value2.Capacity) * s.FlareReserveLoads.Value * s.ReserveMultiplier.Value));
+				value2.Capacity = num;
 			}
 			int chunk = Mathf.Max(1, Mathf.RoundToInt((float)num * s.FlareChunkFraction.Value));
 			value2.Sync(num, item.ammo, now, Mathf.Max(0.1f, s.FlareTime.Value * s.ReloadTimeMultiplier.Value), chunk, consecutive: true);

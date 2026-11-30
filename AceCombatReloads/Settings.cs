@@ -47,6 +47,10 @@ public sealed class Settings
 
 	public Synced<string> Overrides;
 
+	public Synced<bool> ModdedAutoMatch;
+
+	public Synced<bool> ReloadDropTanks;
+
 	// Every setting that clients take from the host (see SettingsSync).
 	public readonly System.Collections.Generic.List<ISynced> SyncedSettings = new System.Collections.Generic.List<ISynced>();
 
@@ -88,7 +92,7 @@ public sealed class Settings
 		ReserveMultiplier = SyncBind<float>(cfg, "General", "ReserveMultiplier", 1f, "Scales every reload reserve: missiles, bombs, rockets, guns, flares and chaff. 2 = twice as many spare rounds. Applies from the next spawn or base rearm. Host setting.", new AcceptableValueRange<float>(0.1f, 5f));
 		VerboseLog = Bind<bool>(cfg, "General", "VerboseLog", false, "Log every shot and reload to LogOutput.log, plus a list of every weapon the game knows (to check names against the weapon sections).");
 		ConsecutiveOrdnance = SyncBind<bool>(cfg, "Missiles, bombs, rockets", "ConsecutiveReload", false, "On = missiles, bombs and rockets reload one round after another. Off = every missing round reloads at the same time. Applies to all of them. Host setting.");
-		UnlistedReserve = SyncBind<int>(cfg, "Missiles, bombs, rockets", "UnlistedReserveRounds", 0, "Reload reserve (rounds) for a missile, bomb or rocket that has no 'Weapon' section below (for example a modded weapon). 0 = no reload.");
+		UnlistedReserve = SyncBind<int>(cfg, "Missiles, bombs, rockets", "UnlistedReserveRounds", 0, "Reload reserve (rounds) for a missile, bomb or rocket that has no 'Weapon' section below, when Modded weapons > AutoMatch is off or finds no match. 0 = no reload.");
 		UnlistedSeconds = SyncBind<float>(cfg, "Missiles, bombs, rockets", "UnlistedReloadSeconds", 20f, "Reload time per round for such an unlisted weapon.");
 		GunReserveLoads = SyncBind<float>(cfg, "Guns", "ReserveFullLoads", 3f, "Reserve in full gun loads, for guns that have no 'Weapon' section. 0 = no gun reload.");
 		GunChunkFraction = SyncBind<float>(cfg, "Guns", "ChunkFraction", 0.1f, "Each gun reload puts back this fraction of a full load.", new AcceptableValueRange<float>(0.01f, 1f));
@@ -136,6 +140,9 @@ public sealed class Settings
 			}
 		}
 		AddAliases();
+		// Synced settings are shared by index (see SettingsSync): new ones go here, after every older one.
+		ModdedAutoMatch = SyncBind<bool>(cfg, "Modded weapons", "AutoMatch", true, "A missile, bomb or rocket with no 'Weapon' section (for example one added by a weapon mod) copies the reserve and reload time of the closest stock weapon: same kind (missile or bomb), nuclear or not, and nearest weight. The match is written to the log. Off = use UnlistedReserveRounds and UnlistedReloadSeconds instead. 'Per-weapon overrides' beat both. Host setting.");
+		ReloadDropTanks = SyncBind<bool>(cfg, "Modded weapons", "ReloadDropTanks", false, "Reload modded drop tanks (for example from Aryx Weaponry Pack) after they are jettisoned. Off by default: a reloaded tank comes back full of fuel. Host setting.");
 	}
 
 	public bool IsNoReload(string weaponName, string shortName)

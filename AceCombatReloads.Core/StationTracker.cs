@@ -20,6 +20,9 @@ public sealed class StationTracker
 
 	public int QueuedRounds { get; private set; }
 
+	// Full load this tracker last saw (used for flares, whose capacity mods can change in flight).
+	public int Capacity { get; set; }
+
 	public StationTracker(int reserve)
 	{
 		Reserve = Math.Max(0, reserve);
@@ -74,6 +77,11 @@ public sealed class StationTracker
 			QueuedRounds += num4;
 			num3 -= num4;
 		}
+	}
+
+	public void AdjustReserve(int delta)
+	{
+		Reserve = Math.Max(0, Reserve + delta);
 	}
 
 	public int DueRounds(double now)

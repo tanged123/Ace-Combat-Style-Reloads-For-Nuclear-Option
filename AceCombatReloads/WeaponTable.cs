@@ -72,7 +72,7 @@ public static class WeaponTable
 		("AGR-24 Kingpin", 10f, 48),
 		("AT-145", 8f, 64),
 		("ATP-1", 8f, 64),
-		("AGM-48", 8f, 64),
+		("AGM-48", 12f, 64),
 		("AGM-68", 20f, 48),
 		("ARAD-116", 24f, 24),
 		("AGM-99", 24f, 24),
