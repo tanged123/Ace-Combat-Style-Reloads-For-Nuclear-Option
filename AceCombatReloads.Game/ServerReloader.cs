@@ -92,7 +92,10 @@ public static class ServerReloader
 			Rearmer = (Unit)(object)aircraft,
 			Stations = counts
 		};
-		if (!ClientRpcSender.ShouldInvokeLocally((NetworkBehaviour)(object)aircraft, (RpcTarget)1, (INetworkPlayer)null, false))
+		// Same check the game's own Unit.RpcRearm makes, so rounds are applied exactly once. Nuclear Option 0.35
+		// (newer Mirage) added the includeServer argument; RpcRearm passes false, so a dedicated server, which is
+		// not a client, still applies the rounds here itself.
+		if (!ClientRpcSender.ShouldInvokeLocally((NetworkBehaviour)(object)aircraft, RpcTarget.Observers, (INetworkPlayer)null, excludeOwner: false, includeServer: false))
 		{
 			for (int i = 0; i < counts.Length; i++)
 			{
