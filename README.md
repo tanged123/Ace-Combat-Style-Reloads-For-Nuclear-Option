@@ -3,6 +3,9 @@
 A BepInEx 5 mod for Nuclear Option that gives aircraft in-flight reload reserves (missiles, bombs, rockets, guns, flares and chaff) with timed reloads, Ace Combat style.
 Designed to be used alongside my Non Critical Damage mod, for an authentic Ace Combat Experience https://github.com/Dandy-Yak/Non-Critical-Damage-For-Nuclear-Option
 
+## Game version
+Built for Nuclear Option 0.35. Version 1.3.0 and older were built for earlier game versions; on 0.35 their in-flight reloads fail, because the game's networking library changed.
+
 ## Features
 - Per-weapon reserve and reload time, editable in the config (or with Configuration Manager).
 - Guns, flares and chaff reload in chunks, one after another.
