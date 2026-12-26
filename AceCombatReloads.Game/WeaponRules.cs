@@ -204,7 +204,20 @@ public static class WeaponRules
 		return false;
 	}
 
-	// The stock table weapon most like this one: same kind (missile or bomb), same nuclear flag, nearest weight.
+	// Whether the weapon is made for aircraft (true) or for targets on the surface (false); null when its mod gave it no ratings.
+	private static bool? IsAntiAir(WeaponInfo info)
+	{
+		RoleIdentity rating = info.effectiveness;
+		float surface = Mathf.Max(rating.antiSurface, rating.antiRadar);
+		if (rating.antiAir <= 0f && surface <= 0f)
+		{
+			return null;
+		}
+		return rating.antiAir > surface;
+	}
+
+	// The stock table weapon most like this one: same kind (missile or bomb), same targets (aircraft or surface),
+	// same nuclear flag, nearest weight. Weight alone would give a heavy air-to-air missile the values of an AGM.
 	private static WeaponEntry ClosestStock(WeaponInfo info, Settings s)
 	{
 		if (_stock == null)
@@ -234,10 +247,16 @@ public static class WeaponRules
 		WeaponEntry best = null;
 		float bestScore = float.MaxValue;
 		float mass = Mathf.Max(1f, info.massPerRound);
+		bool? antiAir = IsAntiAir(info);
 		foreach (var (stock, entry2) in _stock)
 		{
 			float score = Mathf.Abs(Mathf.Log(mass / Mathf.Max(1f, stock.massPerRound)));
 			if (stock.missile != info.missile || stock.bomb != info.bomb)
+			{
+				score += 4f;
+			}
+			bool? stockAntiAir = IsAntiAir(stock);
+			if (antiAir.HasValue && stockAntiAir.HasValue && antiAir != stockAntiAir)
 			{
 				score += 4f;
 			}
