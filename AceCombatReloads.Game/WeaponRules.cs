@@ -109,9 +109,9 @@ public static class WeaponRules
 			result.Reserve = ReloadMath.ScaledReserve(result.Reserve, fullAmmo, s.OrdnanceReserveLoads.Value);
 		}
 		result.Consecutive = result.Category == Category.Gun || (weaponEntry != null && weaponEntry.Name == WeaponTable.AlwaysConsecutive) || s.ConsecutiveOrdnance.Value;
-		if (s.TryGetOverride(weaponInfo.weaponName, weaponInfo.shortName, out var reserve, out var time))
+		if (s.TryGetOverride(weaponInfo.weaponName, weaponInfo.shortName, fullAmmo, result.Category == Category.Gun, out var reserve, out var time))
 		{
-			result.Reserve = ((result.Category == Category.Gun) ? Mathf.RoundToInt((float)fullAmmo * (float)reserve) : reserve);
+			result.Reserve = reserve;
 			result.ReloadTime = time;
 		}
 		result.Reserve = Mathf.RoundToInt((float)result.Reserve * s.ReserveMultiplier.Value);
