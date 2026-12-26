@@ -104,6 +104,10 @@ public static class WeaponRules
 			result.Reserve = s.UnlistedReserve.Value;
 			result.ReloadTime = s.UnlistedSeconds.Value;
 		}
+		if (result.Category == Category.Ordnance)
+		{
+			result.Reserve = ReloadMath.ScaledReserve(result.Reserve, fullAmmo, s.OrdnanceReserveLoads.Value);
+		}
 		result.Consecutive = result.Category == Category.Gun || (weaponEntry != null && weaponEntry.Name == WeaponTable.AlwaysConsecutive) || s.ConsecutiveOrdnance.Value;
 		if (s.TryGetOverride(weaponInfo.weaponName, weaponInfo.shortName, out var reserve, out var time))
 		{

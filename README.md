@@ -8,6 +8,7 @@ Built for Nuclear Option 0.35. Version 1.3.0 and older were built for earlier ga
 
 ## Features
 - Per-weapon reserve and reload time, editable in the config (or with Configuration Manager).
+- Aircraft with big loads get a bigger reserve: a missile, bomb or rocket has at least two full loads in reserve (`[Missiles, bombs, rockets] MinReserveFullLoads`). 128 missiles on board means 256 in reserve, even if the weapon's own section says 24. Smaller loads keep the number in the weapon's section, and per-weapon overrides are used as they are.
 - Guns, flares and chaff reload in chunks, one after another.
 - Global multipliers for reload time and reserve size.
 - Reserve counts and a reload bar on the HUD.
