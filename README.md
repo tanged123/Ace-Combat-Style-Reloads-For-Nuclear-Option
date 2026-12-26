@@ -21,7 +21,7 @@ Built for Nuclear Option 0.35. Version 1.3.0 and older were built for earlier ga
 
 ## Modded weapons
 Works with weapon mods such as [Aryx Weaponry Pack](https://github.com/Aryx3D/AryxWeaponryPack) and other Blueprinter weapons.
-- **Auto-match** (`[Modded weapons] AutoMatch`, on by default): a missile, bomb or rocket that is not in the weapon table copies the reserve and reload time of the closest stock weapon: same kind (missile or bomb), nuclear or not, nearest weight. Each match is written to `LogOutput.log`, e.g. `modded weapon 'AGM-76 Atlatl' ... uses the values of 'AGM-48'`. Before this, modded weapons used `UnlistedReserveRounds`, which defaults to 0, so they never reloaded.
+- **Auto-match** (`[Modded weapons] AutoMatch`, on by default): a missile, bomb or rocket that is not in the weapon table copies the reserve and reload time of the closest stock weapon: same kind (missile or bomb), same targets (aircraft or surface), nuclear or not, nearest weight. Each match is written to `LogOutput.log`, e.g. `modded weapon 'AGM-76 Atlatl' ... uses the values of 'AGM-48'`. Before this, modded weapons used `UnlistedReserveRounds`, which defaults to 0, so they never reloaded.
 - **Per-weapon overrides** still win: `[Per-weapon overrides] Overrides = AGM-76 Atlatl=48,6;IRM-S5 Gladius=32,10`. Use `=0,1` to stop a weapon reloading. The reserve can also be in full loads: `LT-324=2x,60` gives an aircraft with 2 torpedoes 4 spares and one with 6 torpedoes 12.
 - **Drop tanks** (e.g. Aryx drop tanks) are never reloaded unless `[Modded weapons] ReloadDropTanks` is on, since a reloaded tank comes back full of fuel.
 - **External flare pods** (Aryx) add to the flare reserve when attached, in proportion to the flares they add.

@@ -9,7 +9,7 @@ namespace AceCombatReloads.Game;
 // and dedicated-server filter only match players running a compatible copy of this mod.
 public static class VersionTag
 {
-	public const string Tag = "_acecombatreloads-v1.4";
+	public const string Tag = "_acecombatreloads-v1.4.2";
 
 	private static string _lastBase;
 
