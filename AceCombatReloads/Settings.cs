@@ -78,7 +78,7 @@ public sealed class Settings
 
 	private readonly HashSet<string> _noReload = new HashSet<string>();
 
-	private Dictionary<string, (int reserve, float time)> _overrides;
+	private Dictionary<string, (float amount, bool inLoads, float time)> _overrides;
 
 	private string _overridesRaw;
 
@@ -103,7 +103,7 @@ public sealed class Settings
 		FlareReserveLoads = SyncBind<float>(cfg, "Flares and chaff", "ReserveFullLoads", 4f, "Reserve in full flare/chaff loads. 0 = no flare reload.");
 		FlareChunkFraction = SyncBind<float>(cfg, "Flares and chaff", "ChunkFraction", 0.1f, "Each reload puts back this fraction of a full load.", new AcceptableValueRange<float>(0.01f, 1f));
 		FlareTime = SyncBind<float>(cfg, "Flares and chaff", "ChunkSeconds", 12f, "Seconds per chunk. Chunks reload one after another, not at the same time.");
-		Overrides = SyncBind<string>(cfg, "Per-weapon overrides", "Overrides", "", "Optional. 'Weapon name=reserve,seconds' separated by ';'. Matches weaponName or shortName. Beats the Weapon sections. Example: AAM-4=4,30;Mk82=10,8");
+		Overrides = SyncBind<string>(cfg, "Per-weapon overrides", "Overrides", "", "Optional. 'Weapon name=reserve,seconds' separated by ';'. Matches weaponName or shortName. Beats the Weapon sections. The reserve is in rounds, or in full loads of the aircraft with an x: 2x = twice what it carries. Example: AAM-4=4,30;Mk82=2x,8");
 		ShowReserveOnWeaponHud = Bind<bool>(cfg, "HUD", "ReserveOnWeaponBox", true, "Show '+N' reserve and the reload bar in the game's weapon box.");
 		ShowOverlay = Bind<bool>(cfg, "HUD", "Overlay", false, "Small corner panel listing every weapon's reserve and timer.");
 		OverlayX = Bind<float>(cfg, "HUD", "OverlayX", 0.01f, "Overlay left edge, fraction of screen width.");
@@ -223,13 +223,20 @@ public sealed class Settings
 		return null;
 	}
 
+	// Other mods call this one to see whether a weapon has an override.
 	public bool TryGetOverride(string weaponName, string shortName, out int reserve, out float time)
+	{
+		return TryGetOverride(weaponName, shortName, 0, false, out reserve, out time);
+	}
+
+	// The reserve is in rounds. It can be written in rounds or, as "2x", in full loads; for guns it is always in full loads.
+	public bool TryGetOverride(string weaponName, string shortName, int fullAmmo, bool gun, out int reserve, out float time)
 	{
 		string text = Overrides.Value ?? "";
 		if (_overrides == null || text != _overridesRaw)
 		{
 			_overridesRaw = text;
-			_overrides = new Dictionary<string, (int, float)>(StringComparer.OrdinalIgnoreCase);
+			_overrides = new Dictionary<string, (float, bool, float)>(StringComparer.OrdinalIgnoreCase);
 			string[] array = text.Split(';');
 			foreach (string text2 in array)
 			{
@@ -237,20 +244,34 @@ public sealed class Settings
 				if (num > 0)
 				{
 					string[] array2 = text2.Substring(num + 1).Split(',');
-					if (array2.Length == 2 && int.TryParse(array2[0].Trim(), out var result) && float.TryParse(array2[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var result2))
+					if (array2.Length == 2 && TryGetAmount(array2[0].Trim(), out var result, out var inLoads) && float.TryParse(array2[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var result2))
 					{
-						_overrides[text2.Substring(0, num).Trim()] = (result, result2);
+						_overrides[text2.Substring(0, num).Trim()] = (result, inLoads, result2);
 					}
 				}
 			}
 		}
-		if ((weaponName != null && _overrides.TryGetValue(weaponName, out (int, float) value)) || (shortName != null && _overrides.TryGetValue(shortName, out value)))
+		if ((weaponName != null && _overrides.TryGetValue(weaponName, out (float amount, bool inLoads, float time) value)) || (shortName != null && _overrides.TryGetValue(shortName, out value)))
 		{
-			(reserve, time) = value;
+			reserve = (gun || value.inLoads) ? (int)Math.Round((float)fullAmmo * value.amount) : (int)value.amount;
+			time = value.time;
 			return true;
 		}
 		reserve = 0;
 		time = 0f;
 		return false;
+	}
+
+	// "24" = rounds, "2x" or "1.5x" = full loads.
+	private static bool TryGetAmount(string text, out float amount, out bool inLoads)
+	{
+		inLoads = text.EndsWith("x", StringComparison.OrdinalIgnoreCase);
+		if (inLoads)
+		{
+			return float.TryParse(text.Substring(0, text.Length - 1), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount);
+		}
+		bool ok = int.TryParse(text, out var rounds);
+		amount = rounds;
+		return ok;
 	}
 }
