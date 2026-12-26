@@ -19,4 +19,10 @@ public static class ReloadMath
 		}
 		return amount - amount % multiple;
 	}
+
+	// A weapon's own reserve, raised to a number of full loads for aircraft that carry many. 0 stays 0: no reloads.
+	public static int ScaledReserve(int reserve, int fullAmmo, float minFullLoads)
+	{
+		return reserve <= 0 ? reserve : Math.Max(reserve, (int)Math.Round((float)fullAmmo * minFullLoads));
+	}
 }

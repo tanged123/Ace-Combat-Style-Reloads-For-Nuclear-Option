@@ -51,6 +51,8 @@ public sealed class Settings
 
 	public Synced<bool> ReloadDropTanks;
 
+	public Synced<float> OrdnanceReserveLoads;
+
 	// Every setting that clients take from the host (see SettingsSync).
 	public readonly System.Collections.Generic.List<ISynced> SyncedSettings = new System.Collections.Generic.List<ISynced>();
 
@@ -143,6 +145,7 @@ public sealed class Settings
 		// Synced settings are shared by index (see SettingsSync): new ones go here, after every older one.
 		ModdedAutoMatch = SyncBind<bool>(cfg, "Modded weapons", "AutoMatch", true, "A missile, bomb or rocket with no 'Weapon' section (for example one added by a weapon mod) copies the reserve and reload time of the closest stock weapon: same kind (missile or bomb), nuclear or not, and nearest weight. The match is written to the log. Off = use UnlistedReserveRounds and UnlistedReloadSeconds instead. 'Per-weapon overrides' beat both. Host setting.");
 		ReloadDropTanks = SyncBind<bool>(cfg, "Modded weapons", "ReloadDropTanks", false, "Reload modded drop tanks (for example from Aryx Weaponry Pack) after they are jettisoned. Off by default: a reloaded tank comes back full of fuel. Host setting.");
+		OrdnanceReserveLoads = SyncBind<float>(cfg, "Missiles, bombs, rockets", "MinReserveFullLoads", 2f, "The reserve of a missile, bomb or rocket is at least this many times what the aircraft carries of it when full, so aircraft with big loads get more than the 'Weapon' sections say. Never lowers a reserve, and leaves alone weapons that do not reload and 'Per-weapon overrides'. 0 = use the 'Weapon' sections as they are. Applies from the next spawn or base rearm. Host setting.", new AcceptableValueRange<float>(0f, 10f));
 	}
 
 	public bool IsNoReload(string weaponName, string shortName)
